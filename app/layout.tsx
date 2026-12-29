@@ -4,6 +4,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import FloatingButtons from "@/components/floating-buttons";
 import { EnquiryPopup } from "@/components/enquiryform-popup";
 import Script from "next/script";
+import { SiteSettingsProvider } from "@/components/site-settings-provider";
+import { getSiteSettingsServer } from "@/lib/site-settings-server";
 
 import "./globals.css";
 
@@ -182,11 +184,26 @@ const travelAgencyJsonLd = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { settings } = await getSiteSettingsServer();
+  const dynamicJsonLd = {
+    ...travelAgencyJsonLd,
+    name: settings.siteName,
+    logo: settings.logoUrl.startsWith("http")
+      ? settings.logoUrl
+      : `${SITE_URL}${settings.logoUrl}`,
+    telephone: settings.phone.replace(/\s+/g, ""),
+    email: settings.email,
+    address: {
+      ...travelAgencyJsonLd.address,
+      streetAddress: settings.address,
+    },
+  };
+
   return (
     <html
       lang="en-GB"
@@ -196,14 +213,16 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(travelAgencyJsonLd).replace(/</g, "\\u003c"),
+            __html: JSON.stringify(dynamicJsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        {children}
+        <SiteSettingsProvider initialSettings={settings}>
+          {children}
 
-        {/* Global UI Components */}
-        <EnquiryPopup />
-        <FloatingButtons />
+          {/* Global UI Components */}
+          <EnquiryPopup />
+          <FloatingButtons />
+        </SiteSettingsProvider>
 
         {/* Tawk.to Chat Widget (skipped on /admin) */}
         <Script

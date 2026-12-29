@@ -1,29 +1,25 @@
+"use client";
+
 import Link from "next/link";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Instagram,
-  Facebook,
-  MessageCircle,
-  CreditCard,
-  Banknote,
-  Landmark,
-} from "lucide-react";
+import { Mail, Phone, MapPin, Instagram, Facebook, MessageCircle } from "lucide-react";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { toTelHref } from "@/lib/site-settings";
 
 export function Footer() {
+  const { settings } = useSiteSettings();
+  const whatsappHref = `https://wa.me/${settings.whatsappNumber}`;
+
   return (
     <footer className="bg-foreground text-background">
       <div className="max-w-6xl mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           {/* About */}
           <div>
-            <h3 className="text-xl font-bold mb-4">Al Mumin Travels UK</h3>
+            <h3 className="text-xl font-bold mb-4">{settings.siteName}</h3>
             <p className="text-sm text-background/70 leading-relaxed mb-4">
               Your trusted partner for Umrah and Hajj pilgrimages. Delivering
               excellence in Islamic travel since 2008.
             </p>
-            
           </div>
 
           {/* Quick Links */}
@@ -35,6 +31,7 @@ export function Footer() {
                 ["Umrah Packages", "/umrah-packages"],
                 ["Hajj Packages", "/hajj-packages"],
                 ["Guide", "/guide"],
+                ["Blog", "/blogs"],
                 ["Halal Tours", "/halal-tours"],
                 ["Ziyarats", "/ziyarats"],
                 ["About Us", "/about"],
@@ -42,10 +39,7 @@ export function Footer() {
                 ["Admin Panel", "/admin"],
               ].map(([label, href]) => (
                 <li key={label}>
-                  <Link
-                    href={href}
-                    className="hover:text-background transition"
-                  >
+                  <Link href={href} className="hover:text-background transition">
                     {label}
                   </Link>
                 </li>
@@ -59,25 +53,25 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-background/70">
               <li className="flex items-center gap-2">
                 <Phone size={16} aria-hidden="true" />
-                <a href="tel:+442033556230" className="hover:text-background">
-                  +44 2033 556230
+                <a href={toTelHref(settings.phone)} className="hover:text-background">
+                  {settings.phone}
                 </a>
               </li>
 
               <li className="flex items-center gap-2">
                 <Mail size={16} aria-hidden="true" />
                 <a
-                  href="mailto:Info@almumintravels.co.uk"
-                  className="hover:text-background"
+                  href={`mailto:${settings.email}`}
+                  className="hover:text-background break-all"
                 >
-                  Info@almumintravels.co.uk
+                  {settings.email}
                 </a>
               </li>
 
               <li className="flex items-center gap-2">
                 <MessageCircle size={16} aria-hidden="true" />
                 <a
-                  href="https://wa.me/442033556230"
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-background"
@@ -96,9 +90,7 @@ export function Footer() {
                 <MapPin size={16} aria-hidden="true" className="mt-1 shrink-0" />
                 <div>
                   <p className="font-semibold text-background">Near London</p>
-                  <p>
-                    9a, 1st Floor, Waterborne Walk, Leighton Buzzard, LU7 1DH
-                  </p>
+                  <p>{settings.address}</p>
                 </div>
               </div>
             </div>
@@ -147,7 +139,7 @@ export function Footer() {
         {/* Bottom */}
         <div className="border-t border-background/20 pt-8 flex flex-col md:flex-row items-center justify-between mt-6">
           <p className="text-sm text-background/60">
-            © 2026 Al Mumin Travels UK. All rights reserved. Developed by{" "}
+            © 2026 {settings.siteName}. All rights reserved. Developed by{" "}
             <a
               href="https://www.devntomsolutions.com"
               target="_blank"
@@ -163,7 +155,7 @@ export function Footer() {
               href="https://www.instagram.com/almumintravelsuk"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Al Mumin Travels UK on Instagram"
+              aria-label={`${settings.siteName} on Instagram`}
               className="hover:text-background"
             >
               <Instagram size={20} aria-hidden="true" />
@@ -172,7 +164,7 @@ export function Footer() {
               href="https://www.facebook.com/share/1KJXwzAdDr/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Al Mumin Travels UK on Facebook"
+              aria-label={`${settings.siteName} on Facebook`}
               className="hover:text-background"
             >
               <Facebook size={20} aria-hidden="true" />

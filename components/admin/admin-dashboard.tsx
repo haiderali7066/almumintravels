@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   AlertCircle,
+  BookOpen,
   Check,
   ExternalLink,
   Eye,
@@ -34,6 +35,7 @@ import {
   Plane,
   Plus,
   Search,
+  Settings,
   Sparkles,
   Star,
   Trash2,
@@ -47,8 +49,11 @@ import {
   type PackageTier,
   type TravelPackageDTO,
 } from "@/lib/package-constants";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { BlogsManager } from "./blogs-manager";
 import { PackageFormDialog } from "./package-form-dialog";
 import { SecurityDialog } from "./security-dialog";
+import { SiteSettingsPanel } from "./site-settings-panel";
 
 interface AdminUserInfo {
   email: string;
@@ -85,8 +90,14 @@ export function AdminDashboard() {
   // Keep bearer token strictly in React memory (never localStorage/sessionStorage)
   const tokenRef = useRef<string | null>(null);
 
+  const { settings } = useSiteSettings();
+  const logoSrc = isSafeImageUrl(settings.logoUrl) ? settings.logoUrl : "/logo.jpeg";
+
   const [status, setStatus] = useState<AdminStatus>(DEFAULT_STATUS);
   const [loadingStatus, setLoadingStatus] = useState(true);
+  const [activeSection, setActiveSection] = useState<"packages" | "blogs" | "settings">(
+    "packages"
+  );
 
   const [packages, setPackages] = useState<TravelPackageDTO[]>([]);
   const [loadingPackages, setLoadingPackages] = useState(false);
@@ -170,12 +181,12 @@ export function AdminDashboard() {
     })();
   }, [fetchStatus, fetchPackages]);
 
-  function flashNotice(type: "ok" | "error", text: string) {
+  const flashNotice = useCallback((type: "ok" | "error", text: string) => {
     setNotice({ type, text });
     setTimeout(() => {
       setNotice((curr) => (curr?.text === text ? null : curr));
     }, 4500);
-  }
+  }, []);
 
   function openCreateDialog() {
     const nextTier: PackageTier = PACKAGE_TIERS.includes(activeFilter as PackageTier)
@@ -449,13 +460,13 @@ export function AdminDashboard() {
         <header className="max-w-6xl w-full mx-auto flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <img
-              src="/logo.jpeg"
-              alt="Al Mumin Travels"
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg object-cover border border-[#c9a24d]/40 shrink-0"
+              src={logoSrc}
+              alt={settings.siteName}
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg object-cover border border-[#c9a24d]/40 shrink-0 bg-white"
             />
             <div className="min-w-0">
               <p className="text-white font-semibold leading-tight text-sm sm:text-base truncate">
-                Al Mumin Travels
+                {settings.siteName}
               </p>
               <p className="text-[11px] sm:text-xs text-[#c9a24d]">Admin Panel</p>
             </div>
@@ -657,16 +668,16 @@ export function AdminDashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <img
-              src="/logo.jpeg"
-              alt="Al Mumin Travels"
-              className="h-9 w-9 rounded-lg object-cover border border-[#c9a24d]/40 shrink-0"
+              src={logoSrc}
+              alt={settings.siteName}
+              className="h-9 w-9 rounded-lg object-cover border border-[#c9a24d]/40 shrink-0 bg-white"
             />
             <div className="min-w-0">
               <p className="font-semibold text-white leading-tight text-sm sm:text-base truncate">
-                Al Mumin Travels
+                {settings.siteName}
               </p>
               <p className="text-[11px] sm:text-xs text-[#c9a24d] truncate">
-                Package Manager
+                Admin Panel
               </p>
             </div>
           </div>
@@ -708,38 +719,33 @@ export function AdminDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
-        {/* Heading + Primary Actions */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-[#0f2f24]/60 truncate">
-              Welcome back, {status.user?.name || status.user?.email}
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-[#0f2f24] mt-0.5 tracking-tight">
-              Travel Packages
-            </h1>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-            {status.dbConnected && packages.length === 0 && !loadingPackages && (
-              <Button
-                variant="outline"
-                disabled={seeding}
-                onClick={() => void handleSeedDefaults()}
-                className="border-[#0f2f24]/25 text-[#0f2f24] hover:bg-[#0f2f24]/5 h-10 w-full sm:w-auto"
+        {/* Section Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-border">
+          {(
+            [
+              { key: "packages", label: "Packages", icon: Package },
+              { key: "blogs", label: "Blogs", icon: BookOpen },
+              { key: "settings", label: "Site Settings", icon: Settings },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = activeSection === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveSection(tab.key)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition whitespace-nowrap shrink-0 ${
+                  active
+                    ? "border-[#0f2f24] text-[#0f2f24] bg-white"
+                    : "border-transparent text-[#0f2f24]/60 hover:text-[#0f2f24] hover:bg-white/60"
+                }`}
               >
-                <Sparkles className="w-4 h-4 mr-2 text-[#c9a24d]" />
-                {seeding ? "Importing..." : "Load Default Packages"}
-              </Button>
-            )}
-            <Button
-              disabled={!status.dbConnected}
-              onClick={openCreateDialog}
-              className="bg-[#c9a24d] hover:bg-[#b8923f] text-[#0f2f24] font-semibold h-10 px-5 w-full sm:w-auto shadow-sm"
-            >
-              <Plus className="w-4 h-4 mr-1.5" />
-              Add Package
-            </Button>
-          </div>
+                <Icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Friendly notice only if database isn't reachable */}
@@ -751,7 +757,7 @@ export function AdminDashboard() {
                 <p className="font-semibold">Database temporarily unavailable</p>
                 <p className="text-xs text-amber-800 mt-0.5">
                   Please check your hosting settings to connect the database before
-                  adding or editing packages.
+                  adding or editing content.
                 </p>
               </div>
             </div>
@@ -786,6 +792,62 @@ export function AdminDashboard() {
             </button>
           </div>
         )}
+
+        {activeSection === "blogs" && (
+          <BlogsManager
+            dbConnected={status.dbConnected}
+            uploadsEnabled={status.cloudinaryConfigured}
+            authHeaders={authHeaders}
+            onNotice={flashNotice}
+          />
+        )}
+
+        {activeSection === "settings" && (
+          <SiteSettingsPanel
+            dbConnected={status.dbConnected}
+            uploadsEnabled={status.cloudinaryConfigured}
+            authHeaders={authHeaders}
+            onNotice={flashNotice}
+          />
+        )}
+
+        {activeSection === "packages" && (
+          <div className="space-y-5 sm:space-y-6">
+        {/* Heading + Primary Actions */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#0f2f24]/60 truncate">
+              Welcome back, {status.user?.name || status.user?.email}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#0f2f24] mt-0.5 tracking-tight">
+              Travel Packages
+            </h1>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            {status.dbConnected && packages.length === 0 && !loadingPackages && (
+              <Button
+                variant="outline"
+                disabled={seeding}
+                onClick={() => void handleSeedDefaults()}
+                className="border-[#0f2f24]/25 text-[#0f2f24] hover:bg-[#0f2f24]/5 h-10 w-full sm:w-auto"
+              >
+                <Sparkles className="w-4 h-4 mr-2 text-[#c9a24d]" />
+                {seeding ? "Importing..." : "Load Default Packages"}
+              </Button>
+            )}
+            <Button
+              disabled={!status.dbConnected}
+              onClick={openCreateDialog}
+              className="bg-[#c9a24d] hover:bg-[#b8923f] text-[#0f2f24] font-semibold h-10 px-5 w-full sm:w-auto shadow-sm"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Add Package
+            </Button>
+          </div>
+        </div>
+
+
 
         {/* Interactive Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -1214,6 +1276,8 @@ export function AdminDashboard() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
           </div>
         )}
       </main>

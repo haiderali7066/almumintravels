@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSiteSettings } from "@/components/site-settings-provider";
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
+  const { settings } = useSiteSettings();
   if (pathname?.startsWith("/admin")) return null;
 
-  const phoneNumber = "442033556230"; // remove +, spaces, dashes
-  const message = "Hi! I'd like to learn more About Almumin Travels.";
+  const phoneNumber = settings.whatsappNumber || "442033556230";
+  const message = `Hi! I'd like to learn more about ${settings.siteName}.`;
   const whatsappLink = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
   return (

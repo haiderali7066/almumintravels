@@ -314,7 +314,7 @@ export function PackageFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] sm:max-w-2xl lg:max-w-4xl max-h-[92vh] p-0 gap-0 overflow-hidden flex flex-col border-[#c9a24d]/30 rounded-2xl [&_[data-slot=dialog-close]]:text-white/80 [&_[data-slot=dialog-close]]:hover:text-white">
+      <DialogContent className="w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] sm:max-w-3xl lg:max-w-5xl xl:max-w-6xl max-h-[92vh] p-0 gap-0 overflow-hidden flex flex-col border-[#c9a24d]/30 rounded-2xl [&_[data-slot=dialog-close]]:text-white/80 [&_[data-slot=dialog-close]]:hover:text-white">
         {/* Sticky Header */}
         <DialogHeader className="px-5 sm:px-6 pt-5 pb-4 bg-[#0f2f24] text-white shrink-0 text-left">
           <DialogTitle className="text-lg sm:text-xl font-semibold text-white">
