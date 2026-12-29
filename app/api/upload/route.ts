@@ -18,8 +18,7 @@ export async function POST(request: NextRequest) {
   if (!isCloudinaryConfigured()) {
     return NextResponse.json(
       {
-        error:
-          "Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.",
+        error: "Image uploads are not available right now. You can paste an image link instead.",
       },
       { status: 503 }
     );
@@ -73,7 +72,7 @@ export async function POST(request: NextRequest) {
     });
   } catch {
     return NextResponse.json(
-      { error: "Failed to upload image to Cloudinary. Verify your Cloudinary credentials." },
+      { error: "Failed to upload image. Please try again." },
       { status: 502 }
     );
   }

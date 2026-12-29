@@ -100,8 +100,7 @@ export async function POST(request: NextRequest) {
   if (!isMongoConfigured()) {
     return NextResponse.json(
       {
-        error:
-          "Admin login is not configured yet. Set ADMIN_EMAIL and ADMIN_PASSWORD (or connect MONGODB_URI) in environment settings.",
+        error: "Admin login is not available yet. Please complete server setup first.",
       },
       { status: 503 }
     );
@@ -152,7 +151,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch {
     return NextResponse.json(
-      { error: "Unable to verify credentials because MongoDB is unavailable." },
+      { error: "Unable to sign in right now because the database is temporarily unavailable." },
       { status: 503 }
     );
   }

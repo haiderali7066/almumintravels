@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
 
   if (!isMongoConfigured()) {
     return NextResponse.json(
-      { error: "MONGODB_URI is not configured. Add it to your environment variables." },
+      { error: "Database is not available right now. Please try again later." },
       { status: 503 }
     );
   }
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
     );
   } catch {
     return NextResponse.json(
-      { error: "Unable to save package to MongoDB. Check your database connection." },
+      { error: "Unable to save package right now. Please try again." },
       { status: 503 }
     );
   }

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
 
   if (isEnvAdminConfigured()) {
     return NextResponse.json(
-      { error: "Admin credentials are already configured via environment variables." },
+      { error: "Admin login is already configured in server settings." },
       { status: 403 }
     );
   }
@@ -36,8 +36,7 @@ export async function POST(request: NextRequest) {
   if (!isMongoConfigured()) {
     return NextResponse.json(
       {
-        error:
-          "Please configure MONGODB_URI (or set ADMIN_EMAIL and ADMIN_PASSWORD) in your environment settings first.",
+        error: "Database is not connected yet. Please complete server setup first.",
       },
       { status: 503 }
     );
@@ -102,7 +101,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch {
     return NextResponse.json(
-      { error: "Unable to complete initial setup. Check your MongoDB connection." },
+      { error: "Unable to complete initial setup right now. Please try again." },
       { status: 503 }
     );
   }

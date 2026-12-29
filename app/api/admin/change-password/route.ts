@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Password is managed via the ADMIN_PASSWORD environment variable. Update it in your hosting environment settings.",
+          "Your password is managed in your hosting settings. Update it there to make changes.",
       },
       { status: 400 }
     );

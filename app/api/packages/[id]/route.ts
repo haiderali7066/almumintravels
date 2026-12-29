@@ -69,7 +69,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
   if (!isMongoConfigured()) {
     return NextResponse.json(
-      { error: "MONGODB_URI is not configured." },
+      { error: "Database is not available right now." },
       { status: 503 }
     );
   }
@@ -135,7 +135,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     });
   } catch {
     return NextResponse.json(
-      { error: "Unable to update package in MongoDB." },
+      { error: "Unable to update package right now. Please try again." },
       { status: 503 }
     );
   }
@@ -152,7 +152,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
   if (!isMongoConfigured()) {
     return NextResponse.json(
-      { error: "MONGODB_URI is not configured." },
+      { error: "Database is not available right now." },
       { status: 503 }
     );
   }
@@ -171,7 +171,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ ok: true, id });
   } catch {
     return NextResponse.json(
-      { error: "Unable to delete package from MongoDB." },
+      { error: "Unable to delete package right now. Please try again." },
       { status: 503 }
     );
   }

@@ -42,6 +42,226 @@ export const CATEGORY_DEFAULT_IMAGES: Record<PackageTier, string> = {
   "halal-tours": "/3.jpg",
 };
 
+export interface CategoryFormConfig {
+  shortLabel: string;
+  description: string;
+  titleLabel: string;
+  titlePlaceholder: string;
+  titleSuggestions: string[];
+  hotelLabel: string;
+  hotelPlaceholder: string;
+  hotelHint: string;
+  hotelSuggestions?: string[];
+  priceLabel: string;
+  pricePlaceholder: string;
+  amenitiesLabel: string;
+  amenitiesPlaceholder: string;
+  defaultAmenities: string[];
+  suggestedAmenities: string[];
+  extraHelper?: {
+    label: string;
+    placeholder: string;
+    type: "destination" | "tier";
+    suggestions: string[];
+  };
+}
+
+export const CATEGORY_FORM_CONFIG: Record<PackageTier, CategoryFormConfig> = {
+  "5-star": {
+    shortLabel: "5-Star",
+    description: "Luxury Umrah package with 5-star Haram-side hotels in Makkah & Madinah.",
+    titleLabel: "Duration (Nights)",
+    titlePlaceholder: "e.g. 7 Nights",
+    titleSuggestions: ["5 Nights", "7 Nights", "10 Nights", "14 Nights", "21 Nights"],
+    hotelLabel: "5-Star Hotels",
+    hotelPlaceholder: "e.g. 5 Star Hotels In Makkah & Madinah",
+    hotelHint: "Include hotel names, star rating, or walking distance to Haram.",
+    hotelSuggestions: [
+      "5 Star Hotels In Makkah & Madinah",
+      "Clock Tower Makkah & Oberoi Madinah",
+    ],
+    priceLabel: "Starting Price",
+    pricePlaceholder: "e.g. £999",
+    amenitiesLabel: "Included Services",
+    amenitiesPlaceholder: "e.g. Daily Breakfast",
+    defaultAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Ziarats & Umrah Guidance",
+    ],
+    suggestedAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Ziarats & Umrah Guidance",
+      "Daily Breakfast",
+      "Haram View Option",
+      "VIP Private Transfer",
+      "24/7 On-Ground Support",
+    ],
+  },
+  "4-star": {
+    shortLabel: "4-Star",
+    description: "Balanced comfort Umrah package close to Masjid al-Haram & Masjid an-Nabawi.",
+    titleLabel: "Duration (Nights)",
+    titlePlaceholder: "e.g. 10 Nights",
+    titleSuggestions: ["5 Nights", "7 Nights", "10 Nights", "14 Nights", "21 Nights"],
+    hotelLabel: "4-Star Hotels",
+    hotelPlaceholder: "e.g. 4 Star Hotels In Makkah & Madinah",
+    hotelHint: "Add hotel names or approximate walk to the mosques.",
+    hotelSuggestions: [
+      "4 Star Hotels In Makkah & Madinah",
+      "4 Star Walking Distance Hotels",
+    ],
+    priceLabel: "Starting Price",
+    pricePlaceholder: "e.g. £850",
+    amenitiesLabel: "Included Services",
+    amenitiesPlaceholder: "e.g. Breakfast Included",
+    defaultAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Ziarats & Umrah Guidance",
+    ],
+    suggestedAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Ziarats & Umrah Guidance",
+      "Daily Breakfast",
+      "Walking Distance to Haram",
+      "Guided Group Support",
+      "24/7 On-Ground Support",
+    ],
+  },
+  "3-star": {
+    shortLabel: "3-Star",
+    description: "Value Umrah package ideal for families and budget-conscious pilgrims.",
+    titleLabel: "Duration (Nights)",
+    titlePlaceholder: "e.g. 7 Nights",
+    titleSuggestions: ["5 Nights", "7 Nights", "10 Nights", "14 Nights"],
+    hotelLabel: "3-Star Hotels",
+    hotelPlaceholder: "e.g. 3 Star Hotels In Makkah & Madinah",
+    hotelHint: "Mention shuttle access or walking time if helpful.",
+    hotelSuggestions: [
+      "3 Star Hotels In Makkah & Madinah",
+      "3 Star Hotels with Haram Shuttle",
+    ],
+    priceLabel: "Starting Price",
+    pricePlaceholder: "e.g. £650",
+    amenitiesLabel: "Included Services",
+    amenitiesPlaceholder: "e.g. Shuttle Service",
+    defaultAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Ziarats & Umrah Guidance",
+    ],
+    suggestedAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Ziarats & Umrah Guidance",
+      "Shuttle Service to Haram",
+      "Group Guidance",
+      "Economy Flights",
+      "24/7 On-Ground Support",
+    ],
+  },
+  hajj: {
+    shortLabel: "Hajj",
+    description: "Complete Hajj pilgrimage with flights, accommodation, and scholar guidance.",
+    titleLabel: "Hajj Duration",
+    titlePlaceholder: "e.g. 14 Nights",
+    titleSuggestions: ["10 Nights", "14 Nights", "21 Nights", "28 Nights"],
+    hotelLabel: "Accommodation & Tier",
+    hotelPlaceholder: "e.g. 5 Star Hotels In Makkah & Madinah",
+    hotelHint: "Describe hotel tier, Makkah/Madinah stay, or camp arrangements.",
+    hotelSuggestions: [
+      "5 Star Hotels In Makkah & Madinah",
+      "4 Star Hotels In Makkah & Madinah",
+      "3 Star Hotels In Makkah & Madinah",
+    ],
+    priceLabel: "Package Price",
+    pricePlaceholder: "e.g. £2,499",
+    amenitiesLabel: "Hajj Inclusions",
+    amenitiesPlaceholder: "e.g. Scholar-Led Group",
+    defaultAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Guided Ziarats",
+      "Hajj Guidance & Ritual Support",
+    ],
+    suggestedAmenities: [
+      "Return Flight Tickets",
+      "Visa Assistance",
+      "All Ground Transport",
+      "Guided Ziarats",
+      "Hajj Guidance & Ritual Support",
+      "Mina & Arafat Arrangements",
+      "Scholar-Led Group",
+      "Full Board Meals",
+      "24/7 On-Ground Support",
+    ],
+    extraHelper: {
+      label: "Accommodation Standard",
+      placeholder: "Pick a hotel tier",
+      type: "tier",
+      suggestions: ["5 Star", "4 Star", "3 Star", "VIP Executive"],
+    },
+  },
+  "halal-tours": {
+    shortLabel: "Halal Tours",
+    description: "Multi-city Umrah combined with a halal-friendly international stopover.",
+    titleLabel: "Tour Title",
+    titlePlaceholder: "e.g. Umrah + Dubai",
+    titleSuggestions: [
+      "Umrah + Dubai",
+      "Umrah + Turkey",
+      "Umrah + Qatar",
+      "Umrah + Egypt",
+      "Umrah + Jordan",
+    ],
+    hotelLabel: "Destinations & Hotels",
+    hotelPlaceholder: "e.g. Hotels in Makkah, Madinah & Dubai",
+    hotelHint: "List all cities covered by the hotel stays.",
+    hotelSuggestions: [
+      "Hotels in Makkah, Madinah & Dubai",
+      "Hotels in Makkah, Madinah & Turkey",
+      "Hotels in Makkah, Madinah & Qatar",
+      "Hotels in Makkah, Madinah & Egypt",
+    ],
+    priceLabel: "Combo Price",
+    pricePlaceholder: "e.g. £799",
+    amenitiesLabel: "Tour Inclusions",
+    amenitiesPlaceholder: "e.g. Guided City Tour",
+    defaultAmenities: [
+      "All Flights Included",
+      "Visas Included",
+      "All Ground Transport",
+      "Umrah Guidance",
+    ],
+    suggestedAmenities: [
+      "All Flights Included",
+      "Visas Included",
+      "All Ground Transport",
+      "Umrah Guidance",
+      "Guided City Tour",
+      "Daily Breakfast",
+      "Airport Transfers",
+      "Halal-Friendly Hotels",
+    ],
+    extraHelper: {
+      label: "Add-on Destination",
+      placeholder: "e.g. Istanbul, Dubai, Doha, Cairo",
+      type: "destination",
+      suggestions: ["Dubai", "Turkey", "Qatar", "Egypt", "Jordan", "Malaysia"],
+    },
+  },
+};
+
 export const AMENITY_PRESETS = [
   "Return Flight Tickets",
   "Visa Assistance",

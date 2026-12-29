@@ -16,24 +16,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  AlertCircle,
   Check,
-  Database,
   ExternalLink,
   Eye,
   EyeOff,
+  Globe,
   Image as ImageIcon,
+  KeyRound,
+  LayoutGrid,
+  List,
   Loader2,
   Lock,
   LogOut,
+  Package,
   Pencil,
+  Plane,
   Plus,
   Search,
-  ShieldCheck,
   Sparkles,
   Star,
   Trash2,
+  X,
 } from "lucide-react";
 import {
+  CATEGORY_FORM_CONFIG,
   PACKAGE_TIERS,
   TIER_LABELS,
   isSafeImageUrl,
@@ -72,6 +79,8 @@ const DEFAULT_STATUS: AdminStatus = {
   setupRequired: false,
 };
 
+type QuickFilter = "all" | "published" | "umrah" | "hajj-halal" | PackageTier;
+
 export function AdminDashboard() {
   // Keep bearer token strictly in React memory (never localStorage/sessionStorage)
   const tokenRef = useRef<string | null>(null);
@@ -82,8 +91,9 @@ export function AdminDashboard() {
   const [packages, setPackages] = useState<TravelPackageDTO[]>([]);
   const [loadingPackages, setLoadingPackages] = useState(false);
 
-  const [activeFilter, setActiveFilter] = useState<"all" | PackageTier>("all");
+  const [activeFilter, setActiveFilter] = useState<QuickFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   // Auth form state
   const [name, setName] = useState("");
@@ -99,6 +109,7 @@ export function AdminDashboard() {
 
   // Dialog states
   const [formOpen, setFormOpen] = useState(false);
+  const [defaultFormTier, setDefaultFormTier] = useState<PackageTier>("5-star");
   const [editingPackage, setEditingPackage] = useState<TravelPackageDTO | null>(null);
   const [securityOpen, setSecurityOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TravelPackageDTO | null>(null);
@@ -144,7 +155,7 @@ export function AdminDashboard() {
         setPackages(data.packages);
       }
     } catch {
-      setNotice({ type: "error", text: "Could not load packages from the server." });
+      setNotice({ type: "error", text: "Could not load packages right now." });
     } finally {
       setLoadingPackages(false);
     }
@@ -164,6 +175,15 @@ export function AdminDashboard() {
     setTimeout(() => {
       setNotice((curr) => (curr?.text === text ? null : curr));
     }, 4500);
+  }
+
+  function openCreateDialog() {
+    const nextTier: PackageTier = PACKAGE_TIERS.includes(activeFilter as PackageTier)
+      ? (activeFilter as PackageTier)
+      : "5-star";
+    setDefaultFormTier(nextTier);
+    setEditingPackage(null);
+    setFormOpen(true);
   }
 
   async function handleLogin(e: React.FormEvent) {
@@ -241,7 +261,7 @@ export function AdminDashboard() {
       if (updated.dbConnected) {
         await fetchPackages();
       }
-      flashNotice("ok", "Admin account created securely. Welcome to the dashboard.");
+      flashNotice("ok", "Admin account created. Welcome to the dashboard.");
     } catch {
       setAuthError("Network error while creating admin account.");
     } finally {
@@ -327,7 +347,7 @@ export function AdminDashboard() {
         "ok",
         data.package.isActive
           ? `"${pkg.nights}" is now published.`
-          : `"${pkg.nights}" moved to hidden.`
+          : `"${pkg.nights}" is now hidden.`
       );
     } catch {
       flashNotice("error", "Network error while updating package.");
@@ -364,7 +384,28 @@ export function AdminDashboard() {
   const filteredPackages = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return packages.filter((pkg) => {
-      if (activeFilter !== "all" && pkg.tier !== activeFilter) return false;
+      if (activeFilter === "published" && !pkg.isActive) return false;
+      if (
+        activeFilter === "umrah" &&
+        pkg.tier !== "5-star" &&
+        pkg.tier !== "4-star" &&
+        pkg.tier !== "3-star"
+      ) {
+        return false;
+      }
+      if (
+        activeFilter === "hajj-halal" &&
+        pkg.tier !== "hajj" &&
+        pkg.tier !== "halal-tours"
+      ) {
+        return false;
+      }
+      if (
+        PACKAGE_TIERS.includes(activeFilter as PackageTier) &&
+        pkg.tier !== activeFilter
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         pkg.nights.toLowerCase().includes(q) ||
@@ -379,8 +420,8 @@ export function AdminDashboard() {
     return {
       total: packages.length,
       active: packages.filter((p) => p.isActive).length,
-      umrah: packages.filter((p) =>
-        p.tier === "5-star" || p.tier === "4-star" || p.tier === "3-star"
+      umrah: packages.filter(
+        (p) => p.tier === "5-star" || p.tier === "4-star" || p.tier === "3-star"
       ).length,
       hajjAndHalal: packages.filter(
         (p) => p.tier === "hajj" || p.tier === "halal-tours"
@@ -391,9 +432,9 @@ export function AdminDashboard() {
   if (loadingStatus) {
     return (
       <div className="min-h-screen bg-[#0f2f24] flex items-center justify-center p-4">
-        <div className="flex items-center gap-3 text-white/85">
+        <div className="flex items-center gap-3 text-white/90">
           <Loader2 className="w-5 h-5 animate-spin text-[#c9a24d]" />
-          <span className="text-sm font-medium">Loading Admin Console...</span>
+          <span className="text-sm font-medium">Loading admin panel...</span>
         </div>
       </div>
     );
@@ -401,67 +442,69 @@ export function AdminDashboard() {
 
   // Unauthenticated view: Setup or Sign In
   if (!status.authenticated) {
-    const needsSetupBanner =
-      !status.envAuthConfigured && !status.dbConnected;
+    const needsSetupBanner = !status.envAuthConfigured && !status.dbConnected;
 
     return (
-      <div className="min-h-screen bg-[#0f2f24] flex flex-col justify-between px-4 py-8">
-        <div className="max-w-7xl w-full mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
+      <div className="min-h-screen bg-gradient-to-br from-[#0f2f24] via-[#133b2d] to-[#0a2119] flex flex-col justify-between px-4 py-6 sm:px-6 sm:py-8">
+        <header className="max-w-6xl w-full mx-auto flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <img
               src="/logo.jpeg"
               alt="Al Mumin Travels"
-              className="h-10 w-10 rounded-lg object-cover border border-[#c9a24d]/40"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg object-cover border border-[#c9a24d]/40 shrink-0"
             />
-            <div>
-              <p className="text-white font-semibold leading-tight">Al Mumin Travels</p>
-              <p className="text-xs text-[#c9a24d]">Admin Portal</p>
+            <div className="min-w-0">
+              <p className="text-white font-semibold leading-tight text-sm sm:text-base truncate">
+                Al Mumin Travels
+              </p>
+              <p className="text-[11px] sm:text-xs text-[#c9a24d]">Admin Panel</p>
             </div>
           </Link>
           <Link
             href="/"
-            className="text-sm text-white/75 hover:text-[#c9a24d] inline-flex items-center gap-1.5 transition"
+            className="text-xs sm:text-sm text-white/80 hover:text-[#c9a24d] inline-flex items-center gap-1.5 transition shrink-0 px-3 py-1.5 rounded-lg border border-white/15 hover:border-[#c9a24d]/40"
           >
-            Back to Website
+            <span className="hidden sm:inline">Back to Website</span>
+            <span className="sm:hidden">Website</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
-        </div>
+        </header>
 
-        <div className="w-full max-w-md mx-auto my-8">
-          <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#c9a24d]/30">
-            <div className="px-7 pt-7 pb-5 border-b border-border bg-[#f6f9f7]">
+        <div className="w-full max-w-md mx-auto my-8 sm:my-10">
+          <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#c9a24d]/25">
+            <div className="px-5 sm:px-7 pt-6 sm:pt-7 pb-5 border-b border-border bg-[#f6f9f7]">
               <div className="w-11 h-11 rounded-xl bg-[#0f2f24] flex items-center justify-center mb-4">
                 <Lock className="w-5 h-5 text-[#c9a24d]" />
               </div>
-              <h1 className="text-2xl font-semibold text-[#0f2f24]">
+              <h1 className="text-xl sm:text-2xl font-semibold text-[#0f2f24]">
                 {status.setupRequired ? "Create Admin Account" : "Admin Sign In"}
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
                 {status.setupRequired
-                  ? "One-time setup to protect package management and Cloudinary uploads."
-                  : "Sign in to upload, edit, and publish Umrah, Hajj, and Halal tour packages."}
+                  ? "Set up your admin email and password to start managing travel packages."
+                  : "Sign in to add, edit, and publish Umrah, Hajj, and Halal tour packages."}
               </p>
             </div>
 
             <form
               onSubmit={status.setupRequired ? handleInitialSetup : handleLogin}
-              className="p-7 space-y-4"
+              className="p-5 sm:p-7 space-y-4"
             >
               {needsSetupBanner && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 space-y-1">
-                  <p className="font-semibold">Environment configuration required</p>
-                  <p>
-                    Add <code className="font-mono">MONGODB_URI</code>,{" "}
-                    <code className="font-mono">CLOUDINARY_*</code>, and optionally{" "}
-                    <code className="font-mono">ADMIN_EMAIL</code> /{" "}
-                    <code className="font-mono">ADMIN_PASSWORD</code> in your environment
-                    settings to enable sign-in and persistence.
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                  <p className="leading-relaxed">
+                    Database setup is not complete yet. Please connect your database in
+                    your hosting settings to enable sign-in and package management.
                   </p>
                 </div>
               )}
 
               {authError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
                   {authError}
                 </div>
               )}
@@ -476,6 +519,7 @@ export function AdminDashboard() {
                     placeholder="e.g. Tariq Mahmood"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    className="h-11"
                     required
                   />
                 </div>
@@ -483,7 +527,7 @@ export function AdminDashboard() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="admin-email" className="text-[#0f2f24]">
-                  Admin Email
+                  Email Address
                 </Label>
                 <Input
                   id="admin-email"
@@ -492,6 +536,7 @@ export function AdminDashboard() {
                   placeholder="admin@almumintravels.co.uk"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="h-11"
                   required
                 />
               </div>
@@ -508,13 +553,13 @@ export function AdminDashboard() {
                     placeholder={status.setupRequired ? "Minimum 8 characters" : "Enter password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pr-10"
+                    className="pr-10 h-11"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-[#0f2f24]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-[#0f2f24] p-1"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -534,6 +579,7 @@ export function AdminDashboard() {
                     placeholder="Re-enter password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="h-11"
                     required
                   />
                 </div>
@@ -550,9 +596,9 @@ export function AdminDashboard() {
                     {status.setupRequired ? "Creating Account..." : "Signing In..."}
                   </>
                 ) : status.setupRequired ? (
-                  "Complete Admin Setup"
+                  "Create Admin Account"
                 ) : (
-                  "Sign In Securely"
+                  "Sign In"
                 )}
               </Button>
             </form>
@@ -560,98 +606,135 @@ export function AdminDashboard() {
         </div>
 
         <p className="text-center text-xs text-white/50">
-          Protected with encrypted sessions, password hashing, and rate limiting.
+          Al Mumin Travels UK &middot; Admin Access
         </p>
       </div>
     );
   }
 
   // Authenticated Dashboard
+  const summaryCards: Array<{
+    key: QuickFilter;
+    label: string;
+    value: number;
+    accent: string;
+    icon: React.ReactNode;
+  }> = [
+    {
+      key: "all",
+      label: "All Packages",
+      value: counts.total,
+      accent: "text-[#0f2f24]",
+      icon: <Package className="w-4 h-4 text-[#0f2f24]" />,
+    },
+    {
+      key: "published",
+      label: "Published",
+      value: counts.active,
+      accent: "text-emerald-700",
+      icon: <Globe className="w-4 h-4 text-emerald-700" />,
+    },
+    {
+      key: "umrah",
+      label: "Umrah",
+      value: counts.umrah,
+      accent: "text-[#0f2f24]",
+      icon: <Star className="w-4 h-4 text-[#c9a24d]" />,
+    },
+    {
+      key: "hajj-halal",
+      label: "Hajj & Tours",
+      value: counts.hajjAndHalal,
+      accent: "text-[#0f2f24]",
+      icon: <Plane className="w-4 h-4 text-[#0f2f24]" />,
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#f4f7f5]">
+    <div className="min-h-screen bg-[#f4f7f5] overflow-x-hidden">
       {/* Top Bar */}
-      <header className="bg-[#0f2f24] text-white border-b border-[#c9a24d]/25 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <header className="bg-[#0f2f24] text-white border-b border-[#c9a24d]/25 sticky top-0 z-30 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <img
               src="/logo.jpeg"
               alt="Al Mumin Travels"
-              className="h-9 w-9 rounded-lg object-cover border border-[#c9a24d]/40"
+              className="h-9 w-9 rounded-lg object-cover border border-[#c9a24d]/40 shrink-0"
             />
-            <div>
-              <p className="font-semibold text-white leading-tight">
+            <div className="min-w-0">
+              <p className="font-semibold text-white leading-tight text-sm sm:text-base truncate">
                 Al Mumin Travels
               </p>
-              <p className="text-xs text-[#c9a24d]">
-                Package Management Console
+              <p className="text-[11px] sm:text-xs text-[#c9a24d] truncate">
+                Package Manager
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setSecurityOpen(true)}
-              className="text-white/85 hover:text-white hover:bg-white/10"
+              className="text-white/85 hover:text-white hover:bg-white/10 h-9 px-2.5 sm:px-3"
+              aria-label="Account and password settings"
             >
-              <ShieldCheck className="w-4 h-4 mr-1.5 text-[#c9a24d]" />
-              Security
+              <KeyRound className="w-4 h-4 sm:mr-1.5 text-[#c9a24d]" />
+              <span className="hidden sm:inline">Account</span>
             </Button>
-            <Link href="/" target="_blank">
+            <Link href="/" target="_blank" rel="noopener noreferrer">
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-white/85 hover:text-white hover:bg-white/10"
+                className="text-white/85 hover:text-white hover:bg-white/10 h-9 px-2.5 sm:px-3"
+                aria-label="View public website"
               >
-                <ExternalLink className="w-4 h-4 mr-1.5" />
-                View Site
+                <ExternalLink className="w-4 h-4 sm:mr-1.5" />
+                <span className="hidden sm:inline">View Site</span>
               </Button>
             </Link>
             <Button
               variant="outline"
               size="sm"
               onClick={() => void handleLogout()}
-              className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white h-9 px-2.5 sm:px-3"
+              aria-label="Sign out"
             >
-              <LogOut className="w-4 h-4 mr-1.5" />
-              Sign Out
+              <LogOut className="w-4 h-4 sm:mr-1.5" />
+              <span className="hidden sm:inline">Sign Out</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Heading + Actions */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
+        {/* Heading + Primary Actions */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-[#0f2f24]/60">
-              Signed in as {status.user?.email}
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#0f2f24]/60 truncate">
+              Welcome back, {status.user?.name || status.user?.email}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-[#0f2f24] mt-0.5">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#0f2f24] mt-0.5 tracking-tight">
               Travel Packages
             </h1>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             {status.dbConnected && packages.length === 0 && !loadingPackages && (
               <Button
                 variant="outline"
                 disabled={seeding}
                 onClick={() => void handleSeedDefaults()}
-                className="border-[#0f2f24]/25 text-[#0f2f24] hover:bg-[#0f2f24]/5"
+                className="border-[#0f2f24]/25 text-[#0f2f24] hover:bg-[#0f2f24]/5 h-10 w-full sm:w-auto"
               >
                 <Sparkles className="w-4 h-4 mr-2 text-[#c9a24d]" />
-                {seeding ? "Importing..." : "Import Default Packages"}
+                {seeding ? "Importing..." : "Load Default Packages"}
               </Button>
             )}
             <Button
               disabled={!status.dbConnected}
-              onClick={() => {
-                setEditingPackage(null);
-                setFormOpen(true);
-              }}
-              className="bg-[#c9a24d] hover:bg-[#b8923f] text-[#0f2f24] font-semibold"
+              onClick={openCreateDialog}
+              className="bg-[#c9a24d] hover:bg-[#b8923f] text-[#0f2f24] font-semibold h-10 px-5 w-full sm:w-auto shadow-sm"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Add Package
@@ -659,91 +742,90 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        {/* Service configuration notice */}
-        {(!status.dbConnected || !status.cloudinaryConfigured) && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-sm text-amber-900 space-y-0.5">
-              <p className="font-semibold">Finish connecting your backend services</p>
-              <p className="text-xs text-amber-800">
-                {!status.dbConnected &&
-                  "MongoDB is not connected yet (set MONGODB_URI). "}
-                {!status.cloudinaryConfigured &&
-                  "Cloudinary is not configured yet (set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)."}
-              </p>
+        {/* Friendly notice only if database isn't reachable */}
+        {!status.dbConnected && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-sm text-amber-900">
+              <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+              <div>
+                <p className="font-semibold">Database temporarily unavailable</p>
+                <p className="text-xs text-amber-800 mt-0.5">
+                  Please check your hosting settings to connect the database before
+                  adding or editing packages.
+                </p>
+              </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSecurityOpen(true)}
-              className="shrink-0 border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
-            >
-              View Checklist
-            </Button>
           </div>
         )}
 
+        {/* Toast-like inline feedback */}
         {notice && (
           <div
-            className={`rounded-lg px-4 py-3 text-sm border flex items-center gap-2 ${
+            role={notice.type === "ok" ? "status" : "alert"}
+            className={`rounded-xl px-4 py-3 text-sm border flex items-center justify-between gap-3 ${
               notice.type === "ok"
                 ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                 : "bg-red-50 border-red-200 text-red-700"
             }`}
           >
-            {notice.type === "ok" && <Check className="w-4 h-4 shrink-0" />}
-            <span>{notice.text}</span>
+            <div className="flex items-center gap-2 min-w-0">
+              {notice.type === "ok" ? (
+                <Check className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span className="truncate">{notice.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="opacity-60 hover:opacity-100 shrink-0 p-0.5"
+              aria-label="Dismiss message"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         )}
 
-        {/* Summary Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl border border-border p-4">
-            <p className="text-xs text-muted-foreground font-medium">Total Packages</p>
-            <p className="text-2xl font-semibold text-[#0f2f24] mt-1">{counts.total}</p>
-          </div>
-          <div className="bg-white rounded-xl border border-border p-4">
-            <p className="text-xs text-muted-foreground font-medium">Published</p>
-            <p className="text-2xl font-semibold text-emerald-700 mt-1">{counts.active}</p>
-          </div>
-          <div className="bg-white rounded-xl border border-border p-4">
-            <p className="text-xs text-muted-foreground font-medium">Umrah Packages</p>
-            <p className="text-2xl font-semibold text-[#0f2f24] mt-1">{counts.umrah}</p>
-          </div>
-          <div className="bg-white rounded-xl border border-border p-4">
-            <p className="text-xs text-muted-foreground font-medium">Hajj &amp; Halal Tours</p>
-            <p className="text-2xl font-semibold text-[#0f2f24] mt-1">{counts.hajjAndHalal}</p>
-          </div>
+        {/* Interactive Summary Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {summaryCards.map((card) => {
+            const isSelected = activeFilter === card.key;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                onClick={() => setActiveFilter(card.key)}
+                className={`text-left bg-white rounded-xl border p-4 transition hover:border-[#0f2f24]/30 hover:shadow-sm ${
+                  isSelected
+                    ? "border-[#0f2f24] ring-1 ring-[#0f2f24]/15 shadow-sm"
+                    : "border-border"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground font-medium truncate">
+                    {card.label}
+                  </p>
+                  <div className="w-7 h-7 rounded-lg bg-[#f4f7f5] flex items-center justify-center shrink-0">
+                    {card.icon}
+                  </div>
+                </div>
+                <p className={`text-2xl sm:text-3xl font-semibold mt-2 tabular-nums ${card.accent}`}>
+                  {card.value}
+                </p>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Service Status Bar */}
-        <div className="flex flex-wrap items-center gap-4 text-xs">
-          <div className="inline-flex items-center gap-1.5 text-[#0f2f24]/80">
-            <Database
-              className={`w-3.5 h-3.5 ${
-                status.dbConnected ? "text-emerald-600" : "text-amber-600"
-              }`}
-            />
-            <span>MongoDB: {status.dbConnected ? "Connected" : "Not connected"}</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 text-[#0f2f24]/80">
-            <ImageIcon
-              className={`w-3.5 h-3.5 ${
-                status.cloudinaryConfigured ? "text-emerald-600" : "text-amber-600"
-              }`}
-            />
-            <span>
-              Cloudinary: {status.cloudinaryConfigured ? "Ready" : "Not configured"}
-            </span>
-          </div>
-        </div>
-
-        {/* Filters & Search */}
-        <div className="bg-white rounded-xl border border-border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+        {/* Filter Tabs, Search & View Toggle */}
+        <div className="bg-white rounded-2xl border border-border p-3 sm:p-4 space-y-3 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-4 shadow-sm">
+          {/* Horizontally scrollable on mobile */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setActiveFilter("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium transition whitespace-nowrap shrink-0 ${
                 activeFilter === "all"
                   ? "bg-[#0f2f24] text-white"
                   : "text-[#0f2f24]/75 hover:bg-[#0f2f24]/5"
@@ -758,66 +840,131 @@ export function AdminDashboard() {
                   key={tier}
                   type="button"
                   onClick={() => setActiveFilter(tier)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                  className={`px-3 py-2 rounded-lg text-xs font-medium transition whitespace-nowrap shrink-0 ${
                     activeFilter === tier
                       ? "bg-[#0f2f24] text-white"
                       : "text-[#0f2f24]/75 hover:bg-[#0f2f24]/5"
                   }`}
                 >
-                  {TIER_LABELS[tier]} ({count})
+                  {CATEGORY_FORM_CONFIG[tier].shortLabel} ({count})
                 </button>
               );
             })}
           </div>
 
-          <div className="relative w-full lg:w-72">
-            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <Input
-              placeholder="Search packages..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9 text-sm"
-            />
+          <div className="flex items-center gap-2 w-full lg:w-auto">
+            <div className="relative flex-1 lg:w-64">
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                placeholder="Search title, hotel, price..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 pr-8 h-9 text-sm"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-[#0f2f24]"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="hidden sm:flex items-center rounded-lg border border-border p-0.5 bg-[#f6f9f7] shrink-0">
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                className={`p-1.5 rounded-md transition ${
+                  viewMode === "grid"
+                    ? "bg-white text-[#0f2f24] shadow-sm"
+                    : "text-muted-foreground hover:text-[#0f2f24]"
+                }`}
+                aria-label="Grid view"
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                className={`p-1.5 rounded-md transition ${
+                  viewMode === "list"
+                    ? "bg-white text-[#0f2f24] shadow-sm"
+                    : "text-muted-foreground hover:text-[#0f2f24]"
+                }`}
+                aria-label="List view"
+              >
+                <List className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Package Grid */}
+        {/* Active filter hint */}
+        {(activeFilter === "published" ||
+          activeFilter === "umrah" ||
+          activeFilter === "hajj-halal" ||
+          searchQuery.trim()) && (
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground px-1">
+            <span>
+              Showing <strong className="text-[#0f2f24]">{filteredPackages.length}</strong>{" "}
+              {filteredPackages.length === 1 ? "package" : "packages"}
+              {activeFilter === "published" && " (published only)"}
+              {activeFilter === "umrah" && " (Umrah categories)"}
+              {activeFilter === "hajj-halal" && " (Hajj & Halal Tours)"}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveFilter("all");
+                setSearchQuery("");
+              }}
+              className="text-[#0f2f24] font-medium hover:underline"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
+
+        {/* Content */}
         {loadingPackages ? (
-          <div className="py-16 flex items-center justify-center gap-2 text-muted-foreground">
-            <Loader2 className="w-5 h-5 animate-spin text-[#0f2f24]" />
-            <span className="text-sm">Loading packages from MongoDB...</span>
+          <div className="py-20 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+            <Loader2 className="w-6 h-6 animate-spin text-[#0f2f24]" />
+            <span className="text-sm">Loading packages...</span>
           </div>
         ) : filteredPackages.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-dashed border-[#0f2f24]/20 py-16 px-6 text-center space-y-3">
-            <p className="text-lg font-medium text-[#0f2f24]">
+          <div className="bg-white rounded-2xl border border-dashed border-[#0f2f24]/20 py-14 sm:py-16 px-6 text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#f4f7f5] flex items-center justify-center mx-auto text-[#0f2f24]/50">
+              <Package className="w-6 h-6" />
+            </div>
+            <p className="text-lg font-semibold text-[#0f2f24]">
               {!status.dbConnected
-                ? "Connect MongoDB to manage packages"
+                ? "Database unavailable"
                 : packages.length === 0
-                  ? "No packages in MongoDB yet"
+                  ? "No packages yet"
                   : "No matching packages"}
             </p>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
               {!status.dbConnected
-                ? "Once MONGODB_URI is set in your environment, packages you upload here will appear automatically across the website."
+                ? "Packages you create here will appear automatically across the website once the database is connected."
                 : packages.length === 0
-                  ? "Create your first package or import the existing default site packages in one click."
-                  : "Try clearing your search filter or switching to a different category."}
+                  ? "Create your first package or load the existing website packages in one click."
+                  : "Try clearing your search or choosing a different category."}
             </p>
             {status.dbConnected && packages.length === 0 && (
-              <div className="flex flex-wrap justify-center gap-2 pt-2">
+              <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
                 <Button
                   variant="outline"
                   onClick={() => void handleSeedDefaults()}
                   disabled={seeding}
                 >
                   <Sparkles className="w-4 h-4 mr-2 text-[#c9a24d]" />
-                  Import Default Packages
+                  Load Default Packages
                 </Button>
                 <Button
-                  onClick={() => {
-                    setEditingPackage(null);
-                    setFormOpen(true);
-                  }}
+                  onClick={openCreateDialog}
                   className="bg-[#0f2f24] hover:bg-[#194637] text-white"
                 >
                   <Plus className="w-4 h-4 mr-1.5" />
@@ -826,16 +973,136 @@ export function AdminDashboard() {
               </div>
             )}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        ) : viewMode === "list" ? (
+          /* Desktop/Tablet Compact List View */
+          <div className="hidden sm:block bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-[#f6f9f7] border-b border-border text-xs text-muted-foreground uppercase tracking-wider">
+                  <tr>
+                    <th className="text-left px-4 py-3 font-medium">Package</th>
+                    <th className="text-left px-4 py-3 font-medium">Category</th>
+                    <th className="text-left px-4 py-3 font-medium">Price</th>
+                    <th className="text-left px-4 py-3 font-medium">Status</th>
+                    <th className="text-right px-4 py-3 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredPackages.map((pkg) => (
+                    <tr
+                      key={pkg._id}
+                      className={`transition hover:bg-[#f6f9f7]/60 ${
+                        pkg.isActive ? "" : "opacity-70"
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3 min-w-[220px]">
+                          <div className="h-12 w-16 rounded-lg overflow-hidden bg-[#0f2f24]/10 shrink-0">
+                            {pkg.imageUrl && isSafeImageUrl(pkg.imageUrl) ? (
+                              <img
+                                src={pkg.imageUrl}
+                                alt={pkg.hotel}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                                <ImageIcon className="w-4 h-4" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#0f2f24] flex items-center gap-1.5 truncate">
+                              <span>{pkg.nights}</span>
+                              {pkg.featured && (
+                                <Star className="w-3.5 h-3.5 text-[#c9a24d] fill-[#c9a24d] shrink-0" />
+                              )}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate max-w-xs">
+                              {pkg.hotel}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className="text-xs font-medium bg-[#0f2f24]/8 text-[#0f2f24] px-2.5 py-1 rounded-md">
+                          {TIER_LABELS[pkg.tier]}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap font-semibold text-[#0f2f24] tabular-nums">
+                        {pkg.price}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span
+                          className={`text-xs font-medium px-2.5 py-1 rounded-md ${
+                            pkg.isActive
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-slate-100 text-slate-600 border border-slate-200"
+                          }`}
+                        >
+                          {pkg.isActive ? "Published" : "Hidden"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void handleToggleActive(pkg)}
+                            className="h-8 px-2 text-xs text-[#0f2f24]"
+                            aria-label={pkg.isActive ? "Hide package" : "Publish package"}
+                          >
+                            {pkg.isActive ? (
+                              <EyeOff className="w-3.5 h-3.5" />
+                            ) : (
+                              <Eye className="w-3.5 h-3.5" />
+                            )}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setEditingPackage(pkg);
+                              setFormOpen(true);
+                            }}
+                            className="h-8 px-2.5 text-xs border-[#0f2f24]/20 text-[#0f2f24]"
+                          >
+                            <Pencil className="w-3.5 h-3.5 mr-1" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDeleteTarget(pkg)}
+                            className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                            aria-label={`Delete ${pkg.nights}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : null}
+
+        {/* Responsive Card Grid (always shown on mobile, and when grid view selected on sm+) */}
+        {!loadingPackages && filteredPackages.length > 0 && (
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 ${
+              viewMode === "list" ? "sm:hidden" : ""
+            }`}
+          >
             {filteredPackages.map((pkg) => (
               <div
                 key={pkg._id}
-                className={`bg-white rounded-2xl border overflow-hidden shadow-sm transition flex flex-col ${
+                className={`bg-white rounded-2xl border overflow-hidden shadow-sm hover:shadow-md transition flex flex-col ${
                   pkg.isActive ? "border-border" : "border-border opacity-75"
                 }`}
               >
-                <div className="relative h-44 bg-[#0f2f24]/10 overflow-hidden">
+                <div className="relative aspect-[16/10] bg-[#0f2f24]/10 overflow-hidden">
                   {pkg.imageUrl && isSafeImageUrl(pkg.imageUrl) ? (
                     <img
                       src={pkg.imageUrl}
@@ -848,7 +1115,7 @@ export function AdminDashboard() {
                     </div>
                   )}
 
-                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                  <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 max-w-[70%]">
                     <span className="text-[11px] font-semibold bg-[#0f2f24]/90 text-white px-2.5 py-1 rounded-md backdrop-blur-sm">
                       {TIER_LABELS[pkg.tier]}
                     </span>
@@ -871,17 +1138,17 @@ export function AdminDashboard() {
                   </span>
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex items-start justify-between gap-2">
+                <div className="p-4 sm:p-5 flex-1 flex flex-col">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="text-lg font-semibold text-[#0f2f24] truncate">
+                      <h3 className="text-lg font-semibold text-[#0f2f24] leading-snug">
                         {pkg.nights}
                       </h3>
                       <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">
                         {pkg.hotel}
                       </p>
                     </div>
-                    <p className="text-lg font-bold text-[#0f2f24] shrink-0">
+                    <p className="text-lg font-bold text-[#0f2f24] shrink-0 tabular-nums">
                       {pkg.price}
                     </p>
                   </div>
@@ -905,7 +1172,7 @@ export function AdminDashboard() {
                       variant="ghost"
                       size="sm"
                       onClick={() => void handleToggleActive(pkg)}
-                      className="text-xs text-[#0f2f24] hover:bg-[#0f2f24]/5 px-2.5"
+                      className="h-9 text-xs text-[#0f2f24] hover:bg-[#0f2f24]/5 px-2.5"
                     >
                       {pkg.isActive ? (
                         <>
@@ -920,7 +1187,7 @@ export function AdminDashboard() {
                       )}
                     </Button>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <Button
                         variant="outline"
                         size="sm"
@@ -928,16 +1195,16 @@ export function AdminDashboard() {
                           setEditingPackage(pkg);
                           setFormOpen(true);
                         }}
-                        className="h-8 px-2.5 text-xs border-[#0f2f24]/20 text-[#0f2f24]"
+                        className="h-9 px-3 text-xs border-[#0f2f24]/20 text-[#0f2f24]"
                       >
-                        <Pencil className="w-3.5 h-3.5 mr-1" />
+                        <Pencil className="w-3.5 h-3.5 mr-1.5" />
                         Edit
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => setDeleteTarget(pkg)}
-                        className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                        className="h-9 px-2.5 text-red-600 hover:text-red-700 hover:bg-red-50"
                         aria-label={`Delete ${pkg.nights}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -955,7 +1222,8 @@ export function AdminDashboard() {
         open={formOpen}
         onOpenChange={setFormOpen}
         editingPackage={editingPackage}
-        cloudinaryConfigured={status.cloudinaryConfigured}
+        defaultTier={defaultFormTier}
+        uploadsEnabled={status.cloudinaryConfigured}
         authHeaders={authHeaders}
         onSaved={(saved, isEdit) => {
           setPackages((prev) =>
@@ -985,16 +1253,18 @@ export function AdminDashboard() {
           if (!open) setDeleteTarget(null);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete package?</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes <strong>{deleteTarget?.nights}</strong> from
-              MongoDB and deletes its uploaded Cloudinary image if one is attached.
+              This permanently removes <strong>{deleteTarget?.nights}</strong> from the
+              database and deletes its uploaded photo if one is attached.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="flex-col-reverse sm:flex-row gap-2">
+            <AlertDialogCancel disabled={deleting} className="mt-0">
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               disabled={deleting}
               onClick={(e) => {

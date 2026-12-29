@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
 
   if (!isMongoConfigured()) {
     return NextResponse.json(
-      { error: "MONGODB_URI is not configured." },
+      { error: "Database is not available right now." },
       { status: 503 }
     );
   }
@@ -41,11 +41,11 @@ export async function POST(request: NextRequest) {
     );
     return NextResponse.json({
       inserted: inserted.length,
-      message: `Imported ${inserted.length} default packages into MongoDB.`,
+      message: `Imported ${inserted.length} default packages into the database.`,
     });
   } catch {
     return NextResponse.json(
-      { error: "Failed to import default packages. Check MongoDB connectivity." },
+      { error: "Failed to import default packages. Please try again." },
       { status: 503 }
     );
   }

@@ -11,7 +11,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CheckCircle2, Loader2, ShieldCheck, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  UserCheck,
+} from "lucide-react";
 
 interface AdminStatusSnapshot {
   mongoConfigured: boolean;
@@ -41,6 +49,7 @@ export function SecurityDialog({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
@@ -78,7 +87,7 @@ export function SecurityDialog({
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setMessage({ type: "ok", text: "Admin password updated securely." });
+      setMessage({ type: "ok", text: "Your password has been updated." });
     } catch {
       setMessage({ type: "error", text: "Network error while updating password." });
     } finally {
@@ -86,79 +95,82 @@ export function SecurityDialog({
     }
   }
 
-  const checklist = [
-    {
-      label: "MongoDB Database",
-      ok: status.dbConnected,
-      hint: status.dbConnected
-        ? "Connected and storing packages"
-        : "Add MONGODB_URI to your environment variables",
-    },
-    {
-      label: "Cloudinary Images",
-      ok: status.cloudinaryConfigured,
-      hint: status.cloudinaryConfigured
-        ? "Ready for secure image uploads"
-        : "Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET",
-    },
-    {
-      label: "Admin Credentials",
-      ok: status.envAuthConfigured || status.user?.source === "db",
-      hint: status.envAuthConfigured
-        ? "Managed via ADMIN_EMAIL / ADMIN_PASSWORD environment variables"
-        : "Managed via hashed admin account in MongoDB",
-    },
-  ];
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg border-[#c9a24d]/30 p-0 overflow-hidden gap-0">
-        <DialogHeader className="px-6 pt-6 pb-4 bg-[#0f2f24] text-white">
-          <DialogTitle className="flex items-center gap-2 text-white">
-            <ShieldCheck className="w-5 h-5 text-[#c9a24d]" />
-            Security &amp; Integrations
+      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-md max-h-[90vh] overflow-y-auto border-[#c9a24d]/30 p-0 gap-0 rounded-2xl [&_[data-slot=dialog-close]]:text-white/80 [&_[data-slot=dialog-close]]:hover:text-white">
+        <DialogHeader className="px-5 sm:px-6 pt-5 sm:pt-6 pb-4 bg-[#0f2f24] text-white sticky top-0 z-10 text-left">
+          <DialogTitle className="flex items-center gap-2 text-white text-lg">
+            <KeyRound className="w-5 h-5 text-[#c9a24d]" />
+            Account &amp; Password
           </DialogTitle>
-          <DialogDescription className="text-white/75">
-            Verify database/media configuration and manage your admin password.
+          <DialogDescription className="text-white/75 text-sm">
+            Manage your sign-in details for the admin panel.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="p-6 space-y-6 bg-white">
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Service Readiness
-            </p>
-            {checklist.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-start gap-3 rounded-lg border border-border px-3.5 py-2.5"
-              >
-                {item.ok ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-                )}
-                <div>
-                  <p className="text-sm font-medium text-[#0f2f24]">{item.label}</p>
-                  <p className="text-xs text-muted-foreground">{item.hint}</p>
-                </div>
-              </div>
-            ))}
+        <div className="p-5 sm:p-6 space-y-5 bg-white">
+          <div className="rounded-xl bg-[#f6f9f7] border border-[#0f2f24]/10 p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#0f2f24] text-[#c9a24d] flex items-center justify-center shrink-0">
+              <UserCheck className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#0f2f24] truncate">
+                {status.user?.name || "Administrator"}
+              </p>
+              <p className="text-xs text-muted-foreground truncate">
+                {status.user?.email}
+              </p>
+            </div>
           </div>
 
+          {!status.dbConnected && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-start gap-2.5 text-xs text-amber-900">
+              <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+              <p>
+                The database is currently unavailable. Please complete server setup in your
+                hosting settings to save or edit packages.
+              </p>
+            </div>
+          )}
+
           {status.user?.source === "db" ? (
-            <form onSubmit={handleChangePassword} className="space-y-3 border-t border-border pt-5">
-              <p className="text-sm font-semibold text-[#0f2f24]">Change Password</p>
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-[#0f2f24]">Change Password</p>
+                <button
+                  type="button"
+                  onClick={() => setShowPasswords((prev) => !prev)}
+                  className="text-xs text-[#0f2f24]/70 hover:text-[#0f2f24] inline-flex items-center gap-1"
+                >
+                  {showPasswords ? (
+                    <>
+                      <EyeOff className="w-3.5 h-3.5" />
+                      Hide
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-3.5 h-3.5" />
+                      Show
+                    </>
+                  )}
+                </button>
+              </div>
 
               {message && (
                 <div
-                  className={`rounded-lg px-3.5 py-2.5 text-sm border ${
+                  role={message.type === "ok" ? "status" : "alert"}
+                  className={`rounded-lg px-3.5 py-2.5 text-sm border flex items-center gap-2 ${
                     message.type === "ok"
                       ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                       : "bg-red-50 border-red-200 text-red-700"
                   }`}
                 >
-                  {message.text}
+                  {message.type === "ok" ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>{message.text}</span>
                 </div>
               )}
 
@@ -166,21 +178,27 @@ export function SecurityDialog({
                 <Label htmlFor="curr-pw">Current Password</Label>
                 <Input
                   id="curr-pw"
-                  type="password"
+                  type={showPasswords ? "text" : "password"}
+                  autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="h-10"
                   required
                 />
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="new-pw">New Password</Label>
                   <Input
                     id="new-pw"
-                    type="password"
+                    type={showPasswords ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Min 8 characters"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     minLength={8}
+                    className="h-10"
                     required
                   />
                 </div>
@@ -188,18 +206,22 @@ export function SecurityDialog({
                   <Label htmlFor="conf-pw">Confirm Password</Label>
                   <Input
                     id="conf-pw"
-                    type="password"
+                    type={showPasswords ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Re-enter password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     minLength={8}
+                    className="h-10"
                     required
                   />
                 </div>
               </div>
+
               <Button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-[#0f2f24] hover:bg-[#194637] text-white"
+                className="w-full h-10 bg-[#0f2f24] hover:bg-[#194637] text-white"
               >
                 {saving ? (
                   <>
@@ -212,10 +234,9 @@ export function SecurityDialog({
               </Button>
             </form>
           ) : (
-            <div className="rounded-lg bg-[#f6f9f7] border border-[#0f2f24]/15 px-4 py-3 text-xs text-[#0f2f24]/80">
-              Your admin password is managed via the <strong>ADMIN_PASSWORD</strong> environment
-              variable. To rotate it, update that secret in your hosting settings and restart the
-              server.
+            <div className="rounded-xl bg-[#f6f9f7] border border-[#0f2f24]/15 px-4 py-3.5 text-sm text-[#0f2f24]/85 leading-relaxed">
+              Your password is managed in your hosting settings. To change it, update your
+              account settings there and restart the app.
             </div>
           )}
         </div>
