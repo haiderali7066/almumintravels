@@ -17,6 +17,7 @@ export function EnquiryForm() {
 
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -29,6 +30,7 @@ export function EnquiryForm() {
     e.preventDefault();
     setLoading(true);
     setSent(false);
+    setErrorMsg("");
 
     const data = new FormData();
     Object.entries(formData).forEach(([key, value]) =>
@@ -53,10 +55,10 @@ export function EnquiryForm() {
           departureAirport: "",
         });
       } else {
-        alert("Failed to send. Try again.");
+        setErrorMsg("Failed to send your enquiry. Please try again or contact us on WhatsApp.");
       }
     } catch {
-      alert("Network error. Try again.");
+      setErrorMsg("Network error while sending. Please check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -80,10 +82,28 @@ export function EnquiryForm() {
           onSubmit={handleSubmit}
           className="space-y-5 rounded-2xl bg-[#0f2f24] p-6 shadow-xl md:p-8"
         >
+          {sent && (
+            <div
+              role="status"
+              className="rounded-lg border border-emerald-400/40 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-100"
+            >
+              Thank you! Your enquiry has been sent and our UK team will be in touch shortly.
+            </div>
+          )}
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-400/40 bg-red-950/60 px-4 py-3 text-sm text-red-100"
+            >
+              {errorMsg}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Full Name</label>
+              <label htmlFor="enquiry-name" className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Full Name</label>
               <input
+                id="enquiry-name"
                 type="text"
                 name="name"
                 placeholder="Full Name"
@@ -94,8 +114,9 @@ export function EnquiryForm() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Email Address</label>
+              <label htmlFor="enquiry-email" className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Email Address</label>
               <input
+                id="enquiry-email"
                 type="email"
                 name="email"
                 placeholder="Email Address"
@@ -109,8 +130,9 @@ export function EnquiryForm() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Phone Number</label>
+              <label htmlFor="enquiry-phone" className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Phone Number</label>
               <input
+                id="enquiry-phone"
                 type="tel"
                 name="phone"
                 placeholder="Phone Number"
@@ -121,10 +143,12 @@ export function EnquiryForm() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Passengers</label>
+              <label htmlFor="enquiry-passengers" className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Passengers</label>
               <input
+                id="enquiry-passengers"
                 type="number"
                 name="passengers"
+                min={1}
                 placeholder="Number of Passengers"
                 value={formData.passengers}
                 onChange={handleChange}
@@ -136,23 +160,27 @@ export function EnquiryForm() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Package Tier</label>
+              <label htmlFor="enquiry-package" className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Package Tier</label>
               <div className="relative">
                 <select
+                  id="enquiry-package"
                   name="packageType"
                   value={formData.packageType}
                   onChange={handleChange}
                   className="w-full rounded-full border border-[#c9a24d]/30 bg-white/95 px-4 py-2.5 text-sm text-slate-900 focus:border-[#c9a24d] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#c9a24d]/20 transition-all appearance-none"
                 >
-                  <option value="5-star">5-Star Package</option>
-                  <option value="4-star">4-Star Package</option>
-                  <option value="3-star">3-Star Package</option>
+                  <option value="5-star">5-Star Umrah Package</option>
+                  <option value="4-star">4-Star Umrah Package</option>
+                  <option value="3-star">3-Star Umrah Package</option>
+                  <option value="hajj">Hajj Package</option>
+                  <option value="halal-tours">Halal Tour Combo</option>
                 </select>
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Departure Airport</label>
+              <label htmlFor="enquiry-airport" className="text-[11px] font-bold uppercase tracking-wider text-slate-300 px-1">Departure Airport</label>
               <input
+                id="enquiry-airport"
                 type="text"
                 name="departureAirport"
                 placeholder="Departure Airport"

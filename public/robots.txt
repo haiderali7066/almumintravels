@@ -1,7 +1,7 @@
 User-agent: *
-
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 Sitemap: https://almumintravels.co.uk/sitemap.xml
-
 Host: https://almumintravels.co.uk

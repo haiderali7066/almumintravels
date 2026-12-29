@@ -1,7 +1,6 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import FloatingButtons from "@/components/floating-buttons";
 import { EnquiryPopup } from "@/components/enquiryform-popup";
 import Script from "next/script";
@@ -18,79 +17,82 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+const SITE_URL =
+  process.env.APP_URL?.replace(/\/$/, "") ||
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://almumintravels.co.uk";
+
+const OG_IMAGE = "/kaaba-pilgrims-holy-mosque.jpg";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://almumintravels.co.uk"),
+  metadataBase: new URL(SITE_URL),
 
   title: {
-    default:
-      "Al Mumin Travels | Hajj & Umrah Packages, Visa & Travel Services",
-    template: "%s | Al Mumin Travels",
+    default: "Al Mumin Travels UK | Hajj & Umrah Packages",
+    template: "%s | Al Mumin Travels UK",
   },
 
   description:
-    "Al Mumin Travels offers trusted Hajj and Umrah packages, Saudi Arabia visa processing, airline ticket booking, hotel reservations, and complete travel assistance. Plan your spiritual journey with reliable travel support.",
+    "Book trusted UK Hajj, Umrah, Ziyarat, and Halal tour packages with Al Mumin Travels UK. Flights, Saudi visa processing, Haram-side hotels, and 24/7 support.",
 
   keywords: [
+    "Al Mumin Travels UK",
     "Al Mumin Travels",
-    "Al Mumin Travel",
-    "Hajj Packages",
-    "Umrah Packages",
-    "Hajj Packages Pakistan",
-    "Umrah Packages Pakistan",
-    "Hajj and Umrah Travel Agency",
-    "Umrah Visa Processing",
-    "Saudi Visa Processing",
-    "Saudi Arabia Visa",
-    "Air Ticket Booking",
-    "Flight Booking",
-    "Hotel Booking Saudi Arabia",
-    "Makkah Hotel Booking",
-    "Madinah Hotel Booking",
-    "Hajj Travel Services",
-    "Umrah Travel Services",
-    "Travel Agency",
+    "Umrah Packages UK",
+    "Hajj Packages UK",
+    "5 Star Umrah Packages UK",
+    "4 Star Umrah Packages UK",
+    "3 Star Umrah Packages UK",
+    "Umrah Packages from London",
+    "Cheap Umrah Packages UK",
+    "Luxury Hajj Packages UK",
+    "Halal Tours UK",
+    "Ziyarat Tours Makkah Madinah",
+    "Saudi Umrah Visa UK",
+    "Makkah Hotels near Haram",
+    "Madinah Hotels near Masjid an-Nabawi",
+    "Islamic Travel Agency UK",
+    "Leighton Buzzard Travel Agency",
   ],
 
   authors: [
     {
-      name: "Al Mumin Travels",
-      url: "https://almumintravels.co.uk",
+      name: "Al Mumin Travels UK",
+      url: SITE_URL,
     },
   ],
 
-  creator: "Al Mumin Travels",
-  publisher: "Al Mumin Travels",
+  creator: "Al Mumin Travels UK",
+  publisher: "Al Mumin Travels UK",
 
   alternates: {
-    canonical: "https://almumintravels.co.uk",
+    canonical: "/",
   },
 
   openGraph: {
     type: "website",
     locale: "en_GB",
-    url: "https://almumintravels.co.uk",
-    siteName: "Al Mumin Travels",
-    title:
-      "Al Mumin Travels | Trusted Hajj & Umrah Packages & Travel Services",
+    url: SITE_URL,
+    siteName: "Al Mumin Travels UK",
+    title: "Al Mumin Travels UK | Trusted Hajj & Umrah Packages",
     description:
-      "Book Hajj and Umrah packages with Al Mumin Travels. Get visa processing, flights, hotel bookings, and complete travel assistance for your journey.",
+      "Tailored UK Hajj, Umrah, Ziyarat, and Halal tour packages with flights, visas, Haram-side hotels, and dedicated UK support.",
     images: [
       {
-        url: "/og-image.jpg",
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Al Mumin Travels – Hajj and Umrah Travel Services",
+        alt: "Pilgrims gathered at the Holy Kaaba in Makkah – Al Mumin Travels UK",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title:
-      "Al Mumin Travels | Hajj & Umrah Packages & Travel Services",
+    title: "Al Mumin Travels UK | Trusted Hajj & Umrah Packages",
     description:
-      "Trusted Hajj and Umrah packages, visa processing, flights, hotels, and complete travel assistance.",
-    images: ["/og-image.jpg"],
+      "Book UK Hajj, Umrah, Ziyarat, and Halal tour packages with flights, visas, hotels, and 24/7 pilgrim support.",
+    images: [OG_IMAGE],
   },
 
   robots: {
@@ -129,13 +131,55 @@ export const metadata: Metadata = {
   verification: {
     google: "hp7XUC-2EDg3Z2WIW-UU-4GGN0C_V-iskpcRVOT_70Q",
   },
-  
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#0f2f24",
+};
+
+const travelAgencyJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TravelAgency",
+  name: "Al Mumin Travels UK",
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.jpeg`,
+  image: `${SITE_URL}${OG_IMAGE}`,
+  description:
+    "UK-based Islamic travel agency offering Hajj, Umrah, Ziyarat, and Halal combo tour packages with flights, Saudi visa assistance, and Haram-side hotels.",
+  telephone: "+442033556230",
+  email: "Info@almumintravels.co.uk",
+  priceRange: "££-£££",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "9a, 1st Floor, Waterborne Walk",
+    addressLocality: "Leighton Buzzard",
+    postalCode: "LU7 1DH",
+    addressCountry: "GB",
+  },
+  areaServed: {
+    "@type": "Country",
+    name: "United Kingdom",
+  },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "09:00",
+      closes: "18:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday", "Sunday"],
+      opens: "10:00",
+      closes: "16:00",
+    },
+  ],
+  sameAs: [
+    "https://www.instagram.com/almumintravelsuk",
+    "https://www.facebook.com/share/1KJXwzAdDr/",
+  ],
 };
 
 export default function RootLayout({
@@ -145,33 +189,40 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-GB"
       className={`${geist.variable} ${geistMono.variable}`}
     >
       <body className="font-sans antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(travelAgencyJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         {children}
 
         {/* Global UI Components */}
         <EnquiryPopup />
         <FloatingButtons />
-        <Analytics />
 
-        {/* Tawk.to Chat Widget */}
+        {/* Tawk.to Chat Widget (skipped on /admin) */}
         <Script
           id="tawk-to"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
-              var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
-              (function(){
-                var s1 = document.createElement("script"),
-                    s0 = document.getElementsByTagName("script")[0];
-                s1.async = true;
-                s1.src = 'https://embed.tawk.to/69a0416342971f1c3a86026f/1jicvur7h';
-                s1.charset = 'UTF-8';
-                s1.setAttribute('crossorigin','*');
-                s0.parentNode.insertBefore(s1, s0);
-              })();
+              if (!window.location.pathname.startsWith('/admin')) {
+                var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+                (function(){
+                  var s1 = document.createElement("script"),
+                      s0 = document.getElementsByTagName("script")[0];
+                  s1.async = true;
+                  s1.src = 'https://embed.tawk.to/69a0416342971f1c3a86026f/1jicvur7h';
+                  s1.charset = 'UTF-8';
+                  s1.setAttribute('crossorigin','*');
+                  s0.parentNode.insertBefore(s1, s0);
+                })();
+              }
             `,
           }}
         />

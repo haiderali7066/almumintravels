@@ -3,15 +3,8 @@ import { motion } from "framer-motion";
 
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { Button } from "@/components/ui/button";
-import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, MessageCircle } from "lucide-react";
 import { EnquiryForm } from "@/components/enquiry-form";
-
-// export const metadata = {
-//   title: "Contact Us - Al Mumin Travels UK",
-//   description:
-//     "Get in touch with Al Mumin Travels UK. Find our contact details, office hours, and reach out to our team.",
-// };
 
 export default function Contact() {
   return (
@@ -41,7 +34,7 @@ export default function Contact() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-lg md:text-xl text-white/85 text-balance max-w-3xl mx-auto"
           >
-            Experience the sacred pilgrimage of Hajj, Urah, Halal Tours with carefully planned
+            Experience the sacred pilgrimage of Hajj, Umrah, and Halal Tours with carefully planned
             packages, expert guidance, and dedicated support at every step.
           </motion.p>
         </div>
@@ -95,9 +88,9 @@ export default function Contact() {
               <div className="flex gap-4 p-6 bg-card border border-border rounded-2xl hover:shadow-lg hover:border-primary/50 transition-all duration-300">
                 <MapPin className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
                 <div>
-                  <p className="font-semibold text-foreground mb-1">Location</p>
-                  <p className="text-muted-foreground text-lg">
-                    United Kingdom
+                  <p className="font-semibold text-foreground mb-1">UK Office</p>
+                  <p className="text-muted-foreground text-base">
+                    9a, 1st Floor, Waterborne Walk, Leighton Buzzard, LU7 1DH
                   </p>
                   <p className="text-sm text-muted-foreground mt-2">
                     Serving UK pilgrims nationwide
@@ -127,7 +120,31 @@ export default function Contact() {
               <h3 className="font-semibold text-foreground mb-4">
                 Quick Connect
               </h3>
-             
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="https://wa.me/442033556230"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#1ebe5d] transition"
+                >
+                  <MessageCircle size={16} aria-hidden="true" />
+                  WhatsApp
+                </a>
+                <a
+                  href="tel:+442033556230"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0f2f24] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#194637] transition"
+                >
+                  <Phone size={16} aria-hidden="true" />
+                  Call Now
+                </a>
+                <a
+                  href="mailto:Info@almumintravels.co.uk?subject=Package%20Enquiry"
+                  className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-accent transition"
+                >
+                  <Mail size={16} aria-hidden="true" />
+                  Email Us
+                </a>
+              </div>
             </div>
           </div>
 

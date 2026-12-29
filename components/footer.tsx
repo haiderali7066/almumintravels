@@ -31,13 +31,15 @@ export function Footer() {
             <h4 className="font-bold mb-4">Quick Links</h4>
             <ul className="space-y-2 text-sm text-background/70">
               {[
-                ["Home", "/home"],
+                ["Home", "/"],
                 ["Umrah Packages", "/umrah-packages"],
                 ["Hajj Packages", "/hajj-packages"],
                 ["Guide", "/guide"],
                 ["Halal Tours", "/halal-tours"],
+                ["Ziyarats", "/ziyarats"],
                 ["About Us", "/about"],
                 ["Contact", "/contact"],
+                ["Admin Panel", "/admin"],
               ].map(([label, href]) => (
                 <li key={label}>
                   <Link
@@ -56,14 +58,14 @@ export function Footer() {
             <h4 className="font-bold mb-4">Contact Info</h4>
             <ul className="space-y-3 text-sm text-background/70">
               <li className="flex items-center gap-2">
-                <Phone size={16} />
+                <Phone size={16} aria-hidden="true" />
                 <a href="tel:+442033556230" className="hover:text-background">
                   +44 2033 556230
                 </a>
               </li>
 
               <li className="flex items-center gap-2">
-                <Mail size={16} />
+                <Mail size={16} aria-hidden="true" />
                 <a
                   href="mailto:Info@almumintravels.co.uk"
                   className="hover:text-background"
@@ -73,10 +75,11 @@ export function Footer() {
               </li>
 
               <li className="flex items-center gap-2">
-                <MessageCircle size={16} />
+                <MessageCircle size={16} aria-hidden="true" />
                 <a
                   href="https://wa.me/442033556230"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="hover:text-background"
                 >
                   WhatsApp Live Chat
@@ -90,7 +93,7 @@ export function Footer() {
             <h4 className="font-bold mb-4">Offices</h4>
             <div className="space-y-4 text-sm text-background/70 mb-6">
               <div className="flex gap-2">
-                <MapPin size={16} className="mt-1 shrink-0" />
+                <MapPin size={16} aria-hidden="true" className="mt-1 shrink-0" />
                 <div>
                   <p className="font-semibold text-background">Near London</p>
                   <p>
@@ -98,8 +101,6 @@ export function Footer() {
                   </p>
                 </div>
               </div>
-
-             
             </div>
 
             {/* Payments */}
@@ -107,7 +108,7 @@ export function Footer() {
             <div className="flex flex-wrap gap-3 items-center">
               <img
                 src="https://traveltoharam.co.uk/wp-content/uploads/2025/10/payment_icon-1-1-min-1.png"
-                alt="Payment 1"
+                alt="Accepted payment methods"
                 className="h-8 w-auto object-contain"
               />
             </div>
@@ -119,11 +120,12 @@ export function Footer() {
           <a
             href="https://www.haj.gov.sa/"
             target="_blank"
+            rel="noopener noreferrer"
             className="hover:opacity-80 transition"
           >
             <img
               src="https://pbs.twimg.com/profile_images/2051916051311411206/9XMDS808_400x400.jpg"
-              alt="Ministry of Hajj"
+              alt="Saudi Ministry of Hajj"
               className="h-10 object-contain"
             />
           </a>
@@ -131,23 +133,28 @@ export function Footer() {
           <a
             href="https://www.umrah.gov.sa/"
             target="_blank"
+            rel="noopener noreferrer"
             className="hover:opacity-80 transition"
           >
             <img
               src="https://ziyarateumrahtravel.co.uk/wp-content/uploads/2024/08/images-removebg-preview.png"
-              alt="Ministry of Umrah"
+              alt="Saudi Ministry of Umrah"
               className="h-10 object-contain"
             />
           </a>
-
-          
         </div>
 
         {/* Bottom */}
         <div className="border-t border-background/20 pt-8 flex flex-col md:flex-row items-center justify-between mt-6">
           <p className="text-sm text-background/60">
-            © 2026 Al Mumin Travels UK. All rights reserved.  Develooped by <a href="https://www.devntomsolutions.com" target="_blank" className=" text-amber-50 hover:text-background">
-               Devntom Solutions
+            © 2026 Al Mumin Travels UK. All rights reserved. Developed by{" "}
+            <a
+              href="https://www.devntomsolutions.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-50 hover:text-background"
+            >
+              Devntom Solutions
             </a>
           </p>
 
@@ -155,16 +162,20 @@ export function Footer() {
             <a
               href="https://www.instagram.com/almumintravelsuk"
               target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Al Mumin Travels UK on Instagram"
               className="hover:text-background"
             >
-              <Instagram size={20} />
+              <Instagram size={20} aria-hidden="true" />
             </a>
             <a
               href="https://www.facebook.com/share/1KJXwzAdDr/"
               target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Al Mumin Travels UK on Facebook"
               className="hover:text-background"
             >
-              <Facebook size={20} />
+              <Facebook size={20} aria-hidden="true" />
             </a>
           </div>
         </div>
